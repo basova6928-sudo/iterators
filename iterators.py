@@ -1,25 +1,32 @@
 class FlatIterator:
     def __init__(self, list_of_list):
-        self.list_of_list = list_of_list
-        self.outer_index = 0
-        self.inner_index = 0
+        self.stack = [(list_of_list, 0)]  
 
     def __iter__(self):
         return self
 
     def __next__(self):
-        while self.outer_index < len(self.list_of_list):
-            if self.inner_index >= len(self.list_of_list[self.outer_index]):
-                self.outer_index += 1
-                self.inner_index = 0
+        while self.stack:
+            current_list, index = self.stack[-1]
+
+            if index >= len(current_list):
+                self.stack.pop()
                 continue
-            item = self.list_of_list[self.outer_index][self.inner_index]
-            self.inner_index += 1
+
+            item = current_list[index]
+   
+            self.stack[-1] = (current_list, index + 1)
+
+            if isinstance(item, list):
+                self.stack.append((item, 0))
+                continue
+
             return item
+
         raise StopIteration
 
-
 def test_1():
+   
     list_of_lists_1 = [
         ['a', 'b', 'c'],
         ['d', 'e', 'f', 'h', False],
@@ -33,3 +40,14 @@ def test_1():
         assert flat_iterator_item == check_item
 
     assert list(FlatIterator(list_of_lists_1)) == ['a', 'b', 'c', 'd', 'e', 'f', 'h', False, 1, 2, None]
+
+    nested_empty = [
+        [ [], [ [], [] ] ],
+        [1],
+        [ [], 2, [] ]
+    ]
+    expected_nested_empty = [1, 2]
+    assert list(FlatIterator(nested_empty)) == expected_nested_empty
+
+if __name__ == '__main__':
+    test_1()
